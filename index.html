@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EquipFlow • Quản lý thiết bị (Web)</title>
+  <style>
+    
+    /* ====== DASHBOARD STYLE (giữ nguyên theo bản bạn gửi) ====== */
+    :root {
+      --bg: #0b0f14;
+      --panel: #121823;
+      --panel-2: #0f1622;
+      --muted: #c7d1e0;
+      --text: #e7eefc;
+      --brand: #6aa7ff;
+      --brand-2: #80ffd3;
+      --danger: #ff6b6b;
+      --ok: #22c55e;
+      --warning: #f59e0b;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 600px at 20% -10%, #132238 0, transparent 60%),
+        radial-gradient(900px 600px at 120% 0%, #062137 0, transparent 55%),
+        linear-gradient(180deg, #0a0f16, #0b0f14);
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      height: 100%
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: linear-gradient(180deg, rgba(15, 23, 36, .8), rgba(15, 23, 36, .6));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: .3px
+    }
+
+    .logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: conic-gradient(from 180deg at 50% 50%, var(--brand), var(--brand-2));
+      box-shadow: var(--shadow)
+    }
+
+    .search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      background: #0c121d;
+      padding: 8px 10px;
+      border-radius: 12px;
+      max-width: 720px
+    }
+
+    .search input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--text)
+    }
+
+    .chip {
+      padding: 6px 10px;
+      background: #0e1622;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 10px
+    }
+
+    .role {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .role select {
+      background: #0c121d;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 10px;
+      padding: 8px 10px
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      padding: 18px;
+      height: calc(100% - 64px)
+    }
+
+    aside {
+      background: linear-gradient(180deg, #0d1522, #0b111b);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      overflow: auto
+    }
+
+    main {
+      overflow: auto
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--muted);
+      cursor: pointer
+    }
+
+    .nav-item:hover {
+      background: #0e1726;
+      color: var(--text)
+    }
+
+    .nav-item.active {
+      background: linear-gradient(180deg, #0d1a2c, #0b1422);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 6px 4px;
+      color: #9bb2ce;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .12em
+    }
+
+    .page {
+      display: grid;
+      gap: 18px
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px
+    }
+
+    .card {
+      grid-column: span 12;
+      background: linear-gradient(180deg, #0f1726, #0c1320);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px
+    }
+
+    @media(min-width:900px) {
+      .card.sm-4 {
+        grid-column: span 4
+      }
+
+      .card.sm-6 {
+        grid-column: span 6
+      }
+
+      .card.sm-8 {
+        grid-column: span 8
+      }
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0 0 8px
+    }
+
+    h2 {
+      font-size: 16px;
+      margin: 0 0 6px
+    }
+
+    p.muted {
+      color: #a8bad6;
+      margin: 6px 0 0
+    }
+
+    .kpi {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .kpi .num {
+      font-weight: 800;
+      font-size: 28px
+    }
+
+    .kpi .tag {
+      font-size: 12px;
+      color: #9bb2ce
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px dashed rgba(255, 255, 255, .07)
+    }
+
+    th {
+      color: #a8bad6;
+      text-align: left;
+      font-weight: 600
+    }
+
+    tr:hover td {
+      background: #0e1625
+    }
+
+    .pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    .pill.ok {
+      background: rgba(34, 197, 94, .12);
+      border-color: rgba(34, 197, 94, .45)
+    }
+
+    .pill.warn {
+      background: rgba(245, 158, 11, .12);
+      border-color: rgba(245, 158, 11, .45)
+    }
+
+    .pill.bad {
+      background: rgba(255, 107, 107, .12);
+      border-color: rgba(255, 107, 107, .45)
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: #0d1523;
+      color: var(--text);
+      cursor: pointer
+    }
+
+    .btn:hover {
+      background: #0f1c2f
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #1c3c77, #162a55);
+      border-color: #24457c
+    }
+
+    .btn.ghost {
+      background: transparent
+    }
+
+    .btn.danger {
+      background: linear-gradient(180deg, #742d2d, #5a1f1f);
+      border-color: #7a3737
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px
+    }
+
+    .grid.cols-2 {
+      grid-template-columns: repeat(2, 1fr)
+    }
+
+    .grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr)
+    }
+
+    @media(max-width:800px) {
+
+      .grid.cols-2,
+      .grid.cols-3 {
+        grid-template-columns: 1fr
+      }
+    }
+
+    label {
+      font-size: 12px;
+      color: #9bb2ce
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: #0c121d;
+      color: var(--text)
+    }
+
+    textarea {
+      min-height: 80px
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #0e1a2a;
+      border: 1px solid rgba(255, 255, 255, .08);
+      padding: 12px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: none
+    }
+
+    .toast.show {
+      display: block
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #0f1a2c;
+      border: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .muted-2 {
+      color: #93a7c4
+    }
+
+    /* ====== AUTH (đơn giản) ====== */
+    .hidden {
+      display: none !important
+    }
+
+    .auth {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, rgba(10, 15, 22, .7), rgba(11, 15, 20, .9));
+      z-index: 10
+    }
+
+    .auth-card {
+      width: min(920px, 95%);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      background: linear-gradient(180deg, #0f1726, #0c1320);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 18px
+    }
+
+    .auth-brand {
+      padding: 8px 10px
+    }
+
+    .auth-brand .logo-badge.big {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      margin-bottom: 10px
+    }
+
+    .auth-bullets {
+      margin: 8px 0 0 18px;
+      color: #a8bad6
+    }
+
+    .auth-forms {
+      border-left: 1px dashed rgba(255, 255, 255, .08);
+      padding-left: 12px
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px
+    }
+
+    .tab {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: #0d1523;
+      color: var(--text);
+      cursor: pointer
+    }
+
+    .tab.active {
+      background: #162a55;
+      border-color: #24457c
+    }
+
+    .form {
+      display: none;
+      gap: 8px
+    }
+
+    .form.visible {
+      display: grid
+    }
+
+    @media(max-width:900px) {
+      .auth-card {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+
+  <style>
+    /* ===== Inlined from styles.css (compact build) ===== */
+    /* ===== Theme ===== */
+    :root {
+      --bg: #0b0f14;
+      --panel: #111726;
+      --panel-2: #0e1522;
+      --muted: #c7d1e0;
+      --text: #e7eefc;
+      --brand: #6aa7ff;
+      --brand-2: #80ffd3;
+      --danger: #ff6b6b;
+      --ok: #22c55e;
+      --warning: #f59e0b;
+      --shadow: 0 16px 40px rgba(0, 0, 0, .5);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu;
+      color: var(--text);
+      background:
+        radial-gradient(1100px 680px at 20% -10%, #12233c 0, transparent 60%),
+        radial-gradient(1000px 660px at 120% 0%, #071f35 0, transparent 55%),
+        linear-gradient(180deg, #0a0f16, #0b0f14);
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    /* ===== Auth ===== */
+    .auth {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px
+    }
+
+    .auth-card {
+      width: min(1080px, 96vw);
+      background: linear-gradient(180deg, #0f1726, #0c1320);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      overflow: hidden
+    }
+
+    .auth-brand {
+      padding: 28px;
+      background: radial-gradient(600px 420px at -10% -10%, #172845 0, transparent 60%), linear-gradient(180deg, #0e1623, #0b111b);
+      border-right: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .logo-badge.big {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: conic-gradient(from 180deg at 50% 50%, var(--brand), var(--brand-2))
+    }
+
+    .auth-bullets {
+      color: #9bb2ce;
+      padding-left: 20px
+    }
+
+    .auth-hint {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px dashed rgba(255, 255, 255, .14);
+      border-radius: 12px;
+      color: #9bb2ce;
+      background: #0e1829
+    }
+
+    .auth-forms {
+      padding: 28px
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: #0d1523;
+      color: var(--text);
+      cursor: pointer
+    }
+
+    .tab.active {
+      background: linear-gradient(180deg, #1c3c77, #162a55);
+      border-color: #24457c
+    }
+
+    .form {
+      display: none
+    }
+
+    .form.visible {
+      display: grid;
+      gap: 10px
+    }
+
+    .form label {
+      font-size: 12px;
+      color: #9bb2ce
+    }
+
+    .form input,
+    .form select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: #0c121d;
+      color: var(--text)
+    }
+
+    .btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: #0d1523;
+      color: var(--text);
+      cursor: pointer
+    }
+
+    .btn:hover {
+      background: #0f1c2f
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #1c3c77, #162a55);
+      border-color: #24457c
+    }
+
+    .btn.full {
+      width: 100%
+    }
+
+    /* ===== App Shell ===== */
+    .app {
+      display: grid;
+      grid-template-rows: 64px 1fr;
+      height: 100%
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: linear-gradient(180deg, rgba(15, 23, 36, .8), rgba(15, 23, 36, .6));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: .3px
+    }
+
+    .logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: conic-gradient(from 180deg at 50% 50%, var(--brand), var(--brand-2));
+      box-shadow: var(--shadow)
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #0f1a2c;
+      border: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    .search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      background: #0c121d;
+      padding: 8px 10px;
+      border-radius: 12px;
+      max-width: 820px
+    }
+
+    .search input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--text)
+    }
+
+    .role {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .role select {
+      background: #0c121d;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 10px;
+      padding: 8px 10px
+    }
+
+    .chip {
+      padding: 6px 10px;
+      background: #0e1622;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 10px
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 18px;
+      padding: 18px;
+      height: calc(100% - 64px)
+    }
+
+    aside {
+      background: linear-gradient(180deg, #0d1522, #0b111b);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 12px;
+      overflow: auto
+    }
+
+    main {
+      overflow: auto
+    }
+
+    /* ===== Sidebar (giống ảnh) ===== */
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      color: #b9c6dc;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .nav-item:hover {
+      background: #0f1a2c;
+      color: #fff;
+      border-color: rgba(255, 255, 255, .06)
+    }
+
+    .nav-item.active {
+      background: linear-gradient(180deg, #0e1a2b, #0b1422);
+      color: #fff;
+      border-color: rgba(255, 255, 255, .10);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04), 0 6px 18px rgba(0, 0, 0, .35);
+    }
+
+    .nav-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      background: radial-gradient(140% 140% at 30% 20%, rgba(255, 255, 255, .12) 0, rgba(255, 255, 255, .02) 45%, transparent 60%),
+        linear-gradient(180deg, #162338, #0d1628);
+      border: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .nav-item.active .nav-icon {
+      background: conic-gradient(from 180deg, #6aa7ff, #80ffd3);
+      color: #0a0f16;
+      border-color: transparent;
+    }
+
+    .nav-label {
+      font-weight: 600
+    }
+
+    .section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 6px 6px;
+      color: #9bb2ce;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .12em
+    }
+
+    /* ===== Content & Cards ===== */
+    .page {
+      display: grid;
+      gap: 18px
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px
+    }
+
+    .card {
+      grid-column: span 12;
+      background: linear-gradient(180deg, #0f1726, #0c1320);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px
+    }
+
+    @media (min-width: 1100px) {
+      .card.sm-4 {
+        grid-column: span 4
+      }
+
+      .card.sm-8 {
+        grid-column: span 8
+      }
+    }
+
+    .kpi {
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .kpi .num {
+      font-weight: 800;
+      font-size: 32px
+    }
+
+    .kpi .tag {
+      font-size: 12px;
+      color: #9bb2ce
+    }
+
+    .kpi-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 18px;
+      background: radial-gradient(400px 140px at -10% -10%, rgba(255, 255, 255, .04) 0, transparent 60%), #0f1726;
+      border: 1px solid rgba(255, 255, 255, .06)
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px dashed rgba(255, 255, 255, .07)
+    }
+
+    th {
+      color: #a8bad6;
+      text-align: left;
+      font-weight: 600
+    }
+
+    tr:hover td {
+      background: #0e1625
+    }
+
+    .pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    .pill.ok {
+      background: rgba(34, 197, 94, .12);
+      border-color: rgba(34, 197, 94, .45)
+    }
+
+    .pill.warn {
+      background: rgba(245, 158, 11, .12);
+      border-color: rgba(245, 158, 11, .45)
+    }
+
+    .pill.bad {
+      background: rgba(255, 107, 107, .12);
+      border-color: rgba(255, 107, 107, .45)
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: #0d1523;
+      color: #fff;
+      cursor: pointer
+    }
+
+    .btn:hover {
+      background: #0f1c2f
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #1c3c77, #162a55);
+      border-color: #24457c
+    }
+
+    .btn.ghost {
+      background: transparent
+    }
+
+    .btn.danger {
+      background: linear-gradient(180deg, #742d2d, #5a1f1f);
+      border-color: #7a3737
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0 0 10px
+    }
+
+    h2 {
+      font-size: 16px;
+      margin: 0 0 6px
+    }
+
+    p.muted {
+      color: #a8bad6;
+      margin: 6px 0 0
+    }
+
+    .muted-2 {
+      color: #93a7c4
+    }
+
+    /* form grid cho các màn Lab */
+    .grid {
+      display: grid;
+      gap: 12px
+    }
+
+    .grid.cols-2 {
+      grid-template-columns: repeat(2, 1fr)
+    }
+
+    .grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr)
+    }
+
+    @media (max-width: 800px) {
+
+      .grid.cols-2,
+      .grid.cols-3 {
+        grid-template-columns: 1fr
+      }
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      background: #0c121d;
+      color: var(--text)
+    }
+
+    textarea {
+      min-height: 80px
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #0e1a2a;
+      border: 1px solid rgba(255, 255, 255, .08);
+      padding: 12px 14px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: none
+    }
+
+    .toast.show {
+      display: block
+    }
+    
+  </style>
+  
+</head>
+
+<body>
+
+  <!-- Xuất Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- ===== AUTH ===== -->
+  <div id="auth" class="auth">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="logo-badge big"></div>
+        <h1>EquipFlow</h1>
+        <p class="muted">Đăng nhập để vào hệ thống</p>
+        <ul class="auth-bullets">
+          <li>Đăng nhập bằng tài khoản đã đăng ký</li>
+          <li>Hoặc tạo tài khoản mới</li>
+        </ul>
+      </div>
+
+      <div class="auth-forms">
+        <div class="auth-tabs">
+          <button id="tabLogin" class="tab active">Đăng nhập</button>
+          <button id="tabRegister" class="tab">Đăng ký</button>
+        </div>
+
+        <!-- Login -->
+        <form id="loginForm" class="form visible">
+          <label>Email</label>
+          <input id="loginEmail" type="email" placeholder="you@example.com" required />
+          <label>Mật khẩu</label>
+          <input id="loginPass" type="password" placeholder="••••••••" minlength="8" required />
+          <button class="btn primary" type="submit">Đăng nhập</button>
+        </form>
+
+        <!-- Register -->
+        <form id="registerForm" class="form">
+          <label>Họ tên</label>
+          <input id="regName" placeholder="Nguyễn Văn A" required />
+          <label>Email</label>
+          <input id="regEmail" type="email" placeholder="you@example.com" required />
+          <label>Mật khẩu (≥ 8 ký tự)</label>
+          <input id="regPass" type="password" placeholder="••••••••" minlength="8" required />
+          <label>Xác nhận mật khẩu</label>
+          <input id="regPass2" type="password" placeholder="••••••••" minlength="8" required />
+          <label>Vai trò</label>
+          <select id="regRole">
+            <option value="lab">Lab Admin</option>
+            <option value="central">Central Admin</option>
+          </select>
+          <label>Mã Lab (nếu chọn Lab Admin)</label>
+          <input id="regLab" placeholder="VD: LAB-E203" />
+          <button class="btn primary" type="submit">Tạo tài khoản</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== APP (Dashboard, hiện sau khi login) ===== -->
+  <div class="app hidden" id="appRoot">
+    <header>
+      <div class="logo">
+        <div class="logo-badge"></div>
+        <div>EquipFlow</div>
+        <span class="badge">Demo ĐATN</span>
+      </div>
+
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M21 21l-4.35-4.35" stroke="#9fb6d6" stroke-width="2" stroke-linecap="round" />
+          <circle cx="11" cy="11" r="7" stroke="#9fb6d6" stroke-width="2" />
+        </svg>
+        <input id="globalSearch" placeholder="Tìm thiết bị, yêu cầu, shipment… (⌘/Ctrl + K)" />
+      </div>
+
+      <div class="role">
+        <span class="muted-2">Vai trò:</span>
+        <span id="roleSelect" disabled>
+          <option value="lab">Lab Admin – Lab E-203</option>
+          <option value="central">Central Admin</option>
+        </span>
+      </div>
+
+      <div class="chip" id="profileBox">Chưa đăng nhập</div>
+      <button id="logoutBtn" class="btn ghost">Đăng xuất</button>
+      <div class="chip" id="clock"></div>
+    </header>
+
+    <div class="shell">
+      <aside>
+        <div class="section">Menu</div>
+        <nav id="nav"></nav>
+      </aside>
+
+      <main>
+        <div id="page" class="page"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ===== Firebase SDK (ESM) ===== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getDatabase, ref, set, get, child, update, onValue
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  import {
+    getStorage, ref as sref, uploadBytes, getDownloadURL
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyApc2JL52QUSrESa3m9YhxxJfJ854VJ1Ig",
+    authDomain: "ttgdatn.firebaseapp.com",
+    projectId: "ttgdatn",
+    storageBucket: "ttgdatn.appspot.com",
+    messagingSenderId: "208000385079",
+    appId: "1:208000385079:web:b01e5e3ed6ccf1ff593fb2",
+    measurementId: "G-0N6Q1M2C8",
+    databaseURL: "https://ttgdatn-default-rtdb.firebaseio.com/"
+  };
+
+  // --- Khởi tạo Firebase ---
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const storage = getStorage(app);
+
+  // --- Gắn lên window để toàn app dùng được ---
+  window._firebase = {
+    app,
+    db,
+    ref,
+    set,
+    get,
+    child,
+    update,
+    onValue,
+    storage,
+    storageTools: { sref, uploadBytes, getDownloadURL }
+  };
+</script>
+
+
+<div id="qrModal" class="modal hidden">
+  <div class="modal-body" style="max-width:720px">
+    <div class="modal-header">
+      <h2>Quét QR thiết bị</h2>
+      <button class="btn" onclick="stopQrScanner()">Đóng</button>
+    </div>
+
+    <div class="grid cols-2" style="align-items:start;gap:12px">
+      <div>
+        <video id="qrVideo" autoplay playsinline style="width:100%;border-radius:10px;opacity:.95"></video>
+      </div>
+      <div>
+        <div class="muted-2" style="margin-bottom:8px">Đưa QR vào khung hình. Khi nhận dạng được, hệ thống sẽ tự đối chiếu với shipment.</div>
+        <div id="qrHint" class="muted-2">Đang khởi động camera…</div>
+        <div id="qrResult" style="margin-top:8px"></div>
+        <div class="toolbar" style="margin-top:12px">
+          <button class="btn" onclick="switchQrCamera()">Đổi camera</button>
+          <button class="btn" onclick="stopQrScanner()">Dừng</button>
+        </div>
+      </div>
+    </div>
+
+    <canvas id="qrCanvas" width="640" height="480" style="display:none"></canvas>
+  </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  bindAuth();
+  const u = await sessionUser();
+  if (u) {
+    setSession(u);
+    showApp();
+    renderNav();
+    renderPage();
+    startRealtimeOnce(); // gắn tất cả onValue chỉ 1 lần (đã có _rtInited)
+  } else {
+    showAuth();
+  }
+});
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+
+
+<!-- SheetJS (đọc/ghi Excel) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+
+<!-- ===== App Logic ===== -->
+<script src="app.js?v=9" defer></script>
+
+
+
+  <div id="itemModal" class="hidden"
+    style="position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6);z-index:999;">
+    <div
+      style="background:#0f1726;border:1px solid rgba(255,255,255,.1);border-radius:16px;max-width:640px;width:95%;padding:20px;position:relative">
+      <button onclick="closeItemModal()"
+        style="position:absolute;top:10px;right:10px;background:transparent;border:0;font-size:20px;color:#fff;cursor:pointer"
+        aria-label="Đóng">&times;</button>
+      <div id="itemModalContent"></div>
+    </div>
+  </div>
+</body>
+<style>
+  .card[onclick]{ transition: transform .06s ease; }
+  .card[onclick]:hover{ transform: translateY(-2px); }
+  .modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 14, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal.hidden {
+  display: none;
+}
+.modal-body {
+  background: #0f172a;
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 14px;
+  padding: 16px 18px 20px;
+  min-width: 420px;
+  max-width: 640px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 16px 40px rgba(0,0,0,.35);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.modal-body table {
+  width: 100%;
+}
+.modal-body th, .modal-body td {
+  padding: 6px 4px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+tr.row-active {
+  background: rgba(255, 255, 255, 0.03);
+}
+tr.row-active td {
+  border-bottom-color: rgba(255, 255, 255, 0.02);
+}
+
+.history-box {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.03);
+  border-radius: 10px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  padding: 6px 10px;
+  font-size: 13px;
+  gap: 10px;
+}
+.history-head small {
+  opacity: .6;
+}
+.history-body {
+  display: none;
+  padding: 6px 10px 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  border-top: 1px solid rgba(255,255,255,0.03);
+}
+.history-body.show {
+  display: block;
+}
+/* Hiện / ẩn phần lịch sử trong popup */
+.history-body {
+  display: none;
+}
+.history-body.show {
+  display: block;
+}
+
+td:nth-child(3) {
+  color: #aee2ff;
+  font-weight: 500;
+}
+
+
+.ship-group {
+  border: 1px solid rgba(255,255,255,.03);
+  border-radius: 14px;
+  margin-bottom: 14px;
+  background: rgba(8,10,16,.35);
+  overflow: hidden;
+}
+
+.ship-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.ship-head .left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ship-body {
+  padding: 10px 14px 14px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-green { background: #4ade80; }
+.dot-blue { background: #38bdf8; }
+.dot-orange { background: #f97316; }
+.btn-accent {
+  background: linear-gradient(90deg, #f97316, #fb7185);
+  color: #fff !important;
+  border: none;
+  font-weight: 600;
+}
+.btn-accent:hover {
+  filter: brightness(1.05);
+}
+.btn-primary {
+  background-color: #1e40af;  /* xanh đậm */
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  transition: background 0.15s;
+}
+.btn-primary:hover {
+  background-color: #1d4ed8; /* sáng hơn nhẹ khi hover */
+}
+.req-form {
+  margin-bottom: 16px;
+}
+
+.req-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;   /* canh đáy giống nhau */
+  flex-wrap: wrap;         /* màn hình nhỏ thì tự xuống hàng */
+}
+
+.req-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.req-field label {
+  font-size: 13px;
+  color: rgba(255,255,255,.6);
+}
+
+.req-field .input,
+.req-field select {
+  min-width: 210px;
+}
+
+.req-field.req-qty .input {
+  width: 120px;
+}
+
+.req-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .req-row {
+    align-items: stretch;
+  }
+  .req-actions {
+    width: 100%;
+  }
+}
+#rq_search.input {
+  background: rgba(0,0,0,.12);
+  border: 1px solid rgba(255,255,255,.03);
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: #fff;
+}
+
+#deviceModal .modal-body {
+  max-width: 680px;
+}
+
+/* Giữ QR code vuông, có nền trắng và không bị bo góc */
+.qr-box {
+  background: #fff;
+  padding: 8px;
+  border-radius: 12px;
+  display: inline-block;
+}
+.qr-box img {
+  display: block;
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 0 !important;
+}
+.qr-box {
+  background: #fff;
+  padding: 8px;
+  border-radius: 12px;
+  display: inline-block;
+}
+.qr-box img {
+  width: 180px;
+  height: 180px;
+  display: block;
+  background: #fff;
+  border-radius: 0 !important;
+  object-fit: contain;
+}
+.numbers {
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  margin-bottom:20px;
+}
+.num-box {
+  background: #1e1f29;
+  border-radius:10px;
+  padding:10px;
+  text-align:center;
+  min-width:120px;
+}
+.num-box b {
+  font-size:20px;
+}
+tr.ok td {
+  background: rgba(34,197,94,.08) !important;
+}
+tr.fail td {
+  background: rgba(255,107,107,.08) !important;
+}
+.check-cell {
+  font-size: 18px;
+}
+tr.ok td { background: rgba(34,197,94,.08) !important; }
+tr.fail td { background: rgba(255,107,107,.08) !important; }
+.check-cell { font-size: 18px; }
+.btn.success {
+  background: #22c55e;
+  color: white;
+}
+.btn.success:hover {
+  background: #16a34a;
+}
+.pulse {
+  transform: scale(1.1);
+  transition: transform 0.18s ease;
+}
+.pulse {
+  transform: scale(1.1);
+  transition: transform 0.18s ease;
+}
+.pill.ok {
+  background: #2ecc71;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.pill.ok { background:#2ecc71; color:white; }
+.pill.warn { background:#e67e22; color:white; }
+.pill.ghost { background:#555; color:#eee; }
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.pill.ok { background: #2ecc71; color: #fff; }
+.pill.warn { background: #e67e22; color: #fff; }
+.pill.ghost { background: #555; color: #ddd; }
+
+
+
+
+</style>
+
+
+</html>
